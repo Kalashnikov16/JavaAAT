@@ -1556,10 +1556,20 @@ public final class Ui {
     void open() {
       if (!isEnabled()) return;
       requestFocusInWindow();
+      open(this);
+    }
+
+    /** Shows the options under {@code anchor}, which must be on screen (a popup cannot attach to a hidden component). */
+    void open(Component anchor) {
+      if (!isEnabled() || !anchor.isShowing()) return;
       JPopupMenu menu = new JPopupMenu();
       for (Opt o : opts) {
-        JMenuItem it = new JMenuItem((o.header() ? "" : (o.value() != null && o.value().equals(value) ? "✓ " : "   ")) + o.label());
-        it.setFont(o.header() ? Theme.font(12, 700) : Theme.font(13, 400));
+        String text = (o.header() ? "" : (o.value() != null && o.value().equals(value) ? "✓ " : "   ")) + o.label();
+        JMenuItem it = new JMenuItem(text);
+        Font f = o.header() ? Theme.font(12, 700) : Theme.font(13, 400);
+        // Labels such as "ಕನ್ನಡ" or "हिन्दी" need a font with those scripts, whatever the current UI language.
+        if (f.canDisplayUpTo(text) != -1) f = new Font(Font.DIALOG, f.getStyle(), f.getSize());
+        it.setFont(f);
         it.setEnabled(o.enabled());
         if (o.enabled())
           it.addActionListener(e -> {
@@ -1569,8 +1579,8 @@ public final class Ui {
           });
         menu.add(it);
       }
-      menu.setPreferredSize(new Dimension(Math.max(getWidth(), menu.getPreferredSize().width), menu.getPreferredSize().height));
-      menu.show(this, 0, getHeight() + 2);
+      menu.setPreferredSize(new Dimension(Math.max(anchor.getWidth(), menu.getPreferredSize().width), menu.getPreferredSize().height));
+      menu.show(anchor, 0, anchor.getHeight() + 2);
     }
 
     String current() {

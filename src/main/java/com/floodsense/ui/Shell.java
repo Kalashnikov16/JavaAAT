@@ -7,6 +7,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -373,18 +374,15 @@ public final class Shell {
         g.setFont(Theme.font(12, 600));
         g.setColor(Color.WHITE);
         String cur = s.current();
+        if (g.getFont().canDisplayUpTo(cur) != -1) g.setFont(new Font(Font.DIALOG, Font.BOLD, 12));
         g.drawString(cur, 12, getHeight() / 2 + 4);
         Icons.paint(g, "ChevronDown", getWidth() - 28, getHeight() / 2.0 - 7, 14, Color.WHITE, 2);
         g.dispose();
       }
     };
     wrap.setPreferredSize(new Dimension(200, 44));
-    Ui.onClick(wrap, () -> {
-      s.setBounds(0, 0, wrap.getWidth(), wrap.getHeight());
-      wrap.add(s);
-      s.setVisible(false);
-      s.open();
-    });
+    // The select itself is never shown; its menu opens under this visible box.
+    Ui.onClick(wrap, () -> s.open(wrap));
     wrap.setLayout(null);
     return wrap;
   }
